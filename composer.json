@@ -1,0 +1,17 @@
+{  
+  "name": "euginepj/laravel-api-tester",  
+  "description": "Standalone internal API Tester package for Laravel applications.",  
+  "type": "library",  
+  "license": "MIT",  
+  "autoload": {  
+    "psr-4": {  
+      "Euginepj\\ApiTester\\": "src/"  
+    }  
+  },  
+  "extra": {  
+    "laravel": {  
+      "providers": [  
+        "Euginepj\\ApiTester\\ApiTesterServiceProvider"  
+      ]  
+    }  
+  }  

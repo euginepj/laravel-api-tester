@@ -13,33 +13,33 @@ class ApiTesterController extends Controller
     {
         abort_unless(app()->environment('local'), 404);
 
-         = [
+        $seo = [
             'title' => 'Mobile API Tester',
         ];
 
-         = session('mobile_tester_requests');
+        $requests = session('mobile_tester_requests');
 
-        if (is_null()) {
-             = storage_path('app/mobile-tester/requests_' . session()->getId() . '.json');
-            if (file_exists()) {
-                 = json_decode(file_get_contents(), true);
-                 = ['requests'] ?? [];
-                session(['mobile_tester_requests' => ]);
+        if (is_null($requests)) {
+            $jsonFile = storage_path('app/mobile-tester/requests_' . session()->getId() . '.json');
+            if (file_exists($jsonFile)) {
+                $data = json_decode(file_get_contents($jsonFile), true);
+                $requests = $data['requests'] ?? [];
+                session(['mobile_tester_requests' => $requests]);
             } else {
-                 = 'mobile_tester_requests_' . session()->getId();
-                 = Cache::get(, []);
-                session(['mobile_tester_requests' => ]);
+                $cacheKey = 'mobile_tester_requests_' . session()->getId();
+                $requests = Cache::get($cacheKey, []);
+                session(['mobile_tester_requests' => $requests]);
             }
         }
 
         return view('api-tester::index', compact('seo', 'requests'));
     }
 
-    public function store(Request )
+    public function store(Request $request)
     {
         abort_unless(app()->environment('local'), 404);
 
-         = ->validate([
+        $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'method' => ['required', 'in:GET,POST,PUT,DELETE'],
             'endpoint' => ['required', 'string'],
@@ -48,41 +48,41 @@ class ApiTesterController extends Controller
             'body' => ['nullable', 'string', 'json'],
         ]);
 
-        if (! empty(['bearer_token'])) {
-             = json_decode(['headers'] ?? '{}', true) ?: [];
-            ['Authorization'] = 'Bearer ' . trim(['bearer_token']);
-            ['headers'] = json_encode(, JSON_PRETTY_PRINT);
+        if (! empty($validated['bearer_token'])) {
+            $headers = json_decode($validated['headers'] ?? '{}', true) ?: [];
+            $headers['Authorization'] = 'Bearer ' . trim($validated['bearer_token']);
+            $validated['headers'] = json_encode($headers, JSON_PRETTY_PRINT);
         }
 
-         = session('mobile_tester_requests', []);
-        [] = ;
+        $requests = session('mobile_tester_requests', []);
+        $requests[] = $validated;
 
-        session(['mobile_tester_requests' => ]);
+        session(['mobile_tester_requests' => $requests]);
 
-         = 'mobile_tester_requests_' . session()->getId();
-        Cache::put(, , now()->addDay());
+        $cacheKey = 'mobile_tester_requests_' . session()->getId();
+        Cache::put($cacheKey, $requests, now()->addDay());
 
-         = storage_path('app/mobile-tester');
-        if (! is_dir()) {
-            @mkdir(, 0755, true);
+        $dir = storage_path('app/mobile-tester');
+        if (! is_dir($dir)) {
+            @mkdir($dir, 0755, true);
         }
-         =  . '/requests_' . session()->getId() . '.json';
-         = [
+        $jsonFile = $dir . '/requests_' . session()->getId() . '.json';
+        $data = [
             'saved_at' => now()->toDateTimeString(),
-            'requests' => ,
+            'requests' => $requests,
         ];
-        file_put_contents(, json_encode(, JSON_PRETTY_PRINT));
+        file_put_contents($jsonFile, json_encode($data, JSON_PRETTY_PRINT));
 
         return redirect()
             ->route('mobile-tester.index')
             ->with('success', 'Request saved successfully');
     }
 
-    public function runDirect(Request )
+    public function runDirect(Request $request)
     {
         abort_unless(app()->environment('local'), 404);
 
-         = ->validate([
+        $validated = $request->validate([
             'method' => ['required', 'in:GET,POST,PUT,DELETE'],
             'endpoint' => ['required', 'string'],
             'bearer_token' => ['nullable', 'string'],
@@ -91,134 +91,134 @@ class ApiTesterController extends Controller
         ]);
 
         try {
-             = [];
-            if (! empty(['headers'])) {
-                 = json_decode(['headers'], true) ?? [];
+            $headers = [];
+            if (! empty($validated['headers'])) {
+                $headers = json_decode($validated['headers'], true) ?? [];
             }
-            if (! empty(['bearer_token'])) {
-                ['Authorization'] = 'Bearer ' . trim(['bearer_token']);
-            }
-
-             = [];
-            if (! empty(['body'])) {
-                 = json_decode(['body'], true) ?? [];
+            if (! empty($validated['bearer_token'])) {
+                $headers['Authorization'] = 'Bearer ' . trim($validated['bearer_token']);
             }
 
-             = trim(['endpoint']);
-             = parse_url();
-             = ['path'] ?? ;
-             = ['query'] ?? '';
-
-            if (! Str::startsWith(, '/')) {
-                 = '/' . ;
+            $body = [];
+            if (! empty($validated['body'])) {
+                $body = json_decode($validated['body'], true) ?? [];
             }
 
-             = Request::create( . ( ? '?' .  : ''), ['method'], );
+            $endpoint = trim($validated['endpoint']);
+            $parsed = parse_url($endpoint);
+            $path = $parsed['path'] ?? $endpoint;
+            $queryString = $parsed['query'] ?? '';
 
-            foreach ( as  => ) {
-                ->headers->set(, );
+            if (! Str::startsWith($path, '/')) {
+                $path = '/' . $path;
             }
-            ->headers->set('Accept', 'application/json');
 
-             = microtime(true);
-             = app()->handle();
-             = round((microtime(true) - ) * 1000);
+            $subRequest = Request::create($path . ($queryString ? '?' . $queryString : ''), $validated['method'], $body);
 
-             = ->getContent();
-             = json_decode(, true);
+            foreach ($headers as $key => $val) {
+                $subRequest->headers->set($key, $val);
+            }
+            $subRequest->headers->set('Accept', 'application/json');
 
-             = [
-                'status' => ->getStatusCode(),
-                'time' =>  . ' ms',
-                'url' => url( . ( ? '?' .  : '')),
-                'body' =>  ?? ,
+            $startTime = microtime(true);
+            $response = app()->handle($subRequest);
+            $elapsedMs = round((microtime(true) - $startTime) * 1000);
+
+            $content = $response->getContent();
+            $json = json_decode($content, true);
+
+            $resData = [
+                'status' => $response->getStatusCode(),
+                'time' => $elapsedMs . ' ms',
+                'url' => url($path . ($queryString ? '?' . $queryString : '')),
+                'body' => $json ?? $content,
             ];
 
-            if (->wantsJson() || ->ajax()) {
+            if ($request->wantsJson() || $request->ajax()) {
                 return response()->json([
                     'success' => true,
-                    'data' =>  ?? ,
+                    'data' => $json ?? $content,
                     'meta' => [
-                        'status' => ->getStatusCode(),
-                        'time' =>  . ' ms',
-                        'url' => url( . ( ? '?' .  : '')),
+                        'status' => $response->getStatusCode(),
+                        'time' => $elapsedMs . ' ms',
+                        'url' => url($path . ($queryString ? '?' . $queryString : '')),
                     ],
                 ]);
             }
 
-            session(['mobile_tester_response' => ]);
-        } catch (\Throwable ) {
-             = ['error' => ->getMessage()];
-            if (->wantsJson() || ->ajax()) {
+            session(['mobile_tester_response' => $resData]);
+        } catch (\Throwable $e) {
+            $resData = ['error' => $e->getMessage()];
+            if ($request->wantsJson() || $request->ajax()) {
                 return response()->json([
                     'success' => false,
-                    'data' => ,
+                    'data' => $resData,
                 ], 500);
             }
-            session(['mobile_tester_response' => ]);
+            session(['mobile_tester_response' => $resData]);
         }
 
         return redirect()->route('mobile-tester.index');
     }
 
-    public function run(Request , )
+    public function run(Request $request, $index)
     {
         abort_unless(app()->environment('local'), 404);
 
-         = session('mobile_tester_requests', []);
+        $requests = session('mobile_tester_requests', []);
 
-        if (! isset([])) {
+        if (! isset($requests[$index])) {
             abort(404);
         }
 
-         = [];
+        $reqData = $requests[$index];
 
         try {
-             = [];
-            if (! empty(['headers'])) {
-                 = json_decode(['headers'], true) ?? [];
+            $headers = [];
+            if (! empty($reqData['headers'])) {
+                $headers = json_decode($reqData['headers'], true) ?? [];
             }
 
-             = [];
-            if (! empty(['body'])) {
-                 = json_decode(['body'], true) ?? [];
+            $body = [];
+            if (! empty($reqData['body'])) {
+                $body = json_decode($reqData['body'], true) ?? [];
             }
 
-             = trim(['endpoint']);
-             = parse_url();
-             = ['path'] ?? ;
-             = ['query'] ?? '';
+            $endpoint = trim($reqData['endpoint']);
+            $parsed = parse_url($endpoint);
+            $path = $parsed['path'] ?? $endpoint;
+            $queryString = $parsed['query'] ?? '';
 
-            if (! Str::startsWith(, '/')) {
-                 = '/' . ;
+            if (! Str::startsWith($path, '/')) {
+                $path = '/' . $path;
             }
 
-             = Request::create( . ( ? '?' .  : ''), ['method'], );
+            $subRequest = Request::create($path . ($queryString ? '?' . $queryString : ''), $reqData['method'], $body);
 
-            foreach ( as  => ) {
-                ->headers->set(, );
+            foreach ($headers as $key => $val) {
+                $subRequest->headers->set($key, $val);
             }
-            ->headers->set('Accept', 'application/json');
+            $subRequest->headers->set('Accept', 'application/json');
 
-             = microtime(true);
-             = app()->handle();
-             = round((microtime(true) - ) * 1000);
+            $startTime = microtime(true);
+            $response = app()->handle($subRequest);
+            $elapsedMs = round((microtime(true) - $startTime) * 1000);
 
-             = ->getContent();
-             = json_decode(, true);
+            $content = $response->getContent();
+            $json = json_decode($content, true);
 
             session([
                 'mobile_tester_response' => [
-                    'status' => ->getStatusCode(),
-                    'time' =>  . ' ms',
-                    'url' => url( . ( ? '?' .  : '')),
-                    'body' =>  ?? ,
+                    'status' => $response->getStatusCode(),
+                    'time' => $elapsedMs . ' ms',
+                    'url' => url($path . ($queryString ? '?' . $queryString : '')),
+                    'body' => $json ?? $content,
                 ],
             ]);
-        } catch (\Throwable ) {
+        } catch (\Throwable $e) {
             session([
                 'mobile_tester_response' => [
-                    'error' => ->getMessage(),
+                    'error' => $e->getMessage(),
                 ],
             ]);
         }
@@ -226,19 +226,19 @@ class ApiTesterController extends Controller
         return redirect()->route('mobile-tester.index');
     }
 
-    public function destroy()
+    public function destroy($index)
     {
         abort_unless(app()->environment('local'), 404);
 
-         = session('mobile_tester_requests', []);
+        $requests = session('mobile_tester_requests', []);
 
-        if (isset([])) {
-            array_splice(, , 1);
-             = array_values();
-            session(['mobile_tester_requests' => ]);
+        if (isset($requests[$index])) {
+            array_splice($requests, $index, 1);
+            $requests = array_values($requests);
+            session(['mobile_tester_requests' => $requests]);
 
-             = 'mobile_tester_requests_' . session()->getId();
-            Cache::put(, , now()->addDay());
+            $cacheKey = 'mobile_tester_requests_' . session()->getId();
+            Cache::put($cacheKey, $requests, now()->addDay());
         }
 
         return redirect()
@@ -252,12 +252,12 @@ class ApiTesterController extends Controller
 
         session()->forget('mobile_tester_requests');
 
-         = 'mobile_tester_requests_' . session()->getId();
-        Cache::forget();
+        $cacheKey = 'mobile_tester_requests_' . session()->getId();
+        Cache::forget($cacheKey);
 
-         = storage_path('app/mobile-tester/requests_' . session()->getId() . '.json');
-        if (file_exists()) {
-            @unlink();
+        $jsonFile = storage_path('app/mobile-tester/requests_' . session()->getId() . '.json');
+        if (file_exists($jsonFile)) {
+            @unlink($jsonFile);
         }
 
         return redirect()

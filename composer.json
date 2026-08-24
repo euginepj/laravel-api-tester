@@ -30,7 +30,13 @@
         "Euginepj\\ApiTester\\ApiTesterServiceProvider"  
       ]  
     }
+  },
+  "config": {
+    "audit": {
+      "block": false
+    }
   }
 }
+
 
 

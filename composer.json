@@ -3,6 +3,12 @@
   "description": "Standalone internal API Tester package for Laravel applications.",  
   "type": "library",  
   "license": "MIT",  
+  "require": {
+    "php": "^8.1",
+    "illuminate/support": "^10.0|^11.0",
+    "illuminate/http": "^10.0|^11.0",
+    "illuminate/routing": "^10.0|^11.0"
+  },
   "autoload": {  
     "psr-4": {  
       "Euginepj\\ApiTester\\": "src/"  
@@ -16,4 +22,5 @@
     }
   }
 }
+
 

@@ -37,7 +37,10 @@ jobs:
         run: composer validate --strict
 
       - name: Install dependencies
-        run: composer update --${{ matrix.stability }} --prefer-dist --no-interaction --no-audit
+        env:
+          COMPOSER_AUDIT_BLOCK: "false"
+        run: composer update --${{ matrix.stability }} --prefer-dist --no-interaction
+
 
       - name: Run PHP Syntax Lint
         run: |

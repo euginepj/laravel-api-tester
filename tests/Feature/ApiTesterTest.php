@@ -2,18 +2,10 @@
 
 namespace Euginepj\ApiTester\Tests\Feature;
 
-use Orchestra\Testbench\TestCase;
-use Euginepj\ApiTester\ApiTesterServiceProvider;
+use Euginepj\ApiTester\Tests\TestCase;
 
 class ApiTesterTest extends TestCase
 {
-    protected function getPackageProviders($app)
-    {
-        return [
-            ApiTesterServiceProvider::class,
-        ];
-    }
-
     public function test_api_tester_route_is_accessible_in_local_environment()
     {
         $this->app['env'] = 'local';

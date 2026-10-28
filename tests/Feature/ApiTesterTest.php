@@ -3,10 +3,12 @@
 namespace Euginepj\ApiTester\Tests\Feature;
 
 use Euginepj\ApiTester\Tests\TestCase;
+use PHPUnit\Framework\Attributes\Test;
 
 class ApiTesterTest extends TestCase
 {
-    public function test_api_tester_route_is_accessible_in_local_environment()
+    #[Test]
+    public function test_api_tester_route_is_accessible_in_local_environment(): void
     {
         $this->app['env'] = 'local';
 
@@ -15,7 +17,8 @@ class ApiTesterTest extends TestCase
         $response->assertStatus(200);
     }
 
-    public function test_api_tester_route_returns_404_outside_local_environment()
+    #[Test]
+    public function test_api_tester_route_returns_404_outside_local_environment(): void
     {
         $this->app['env'] = 'production';
 

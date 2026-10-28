@@ -4,3 +4,4 @@ AGENTS.md
 composer.lock
 
 implementation_plan.md
+.phpunit.result.cache

@@ -13,7 +13,7 @@
 </head>
 <body class="bg-zinc-50 text-zinc-800 antialiased font-sans min-h-screen">
     <main>
-        {{  }}
+        {{ $slot }}
     </main>
 </body>
 </html>

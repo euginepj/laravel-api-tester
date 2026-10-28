@@ -74,7 +74,7 @@ class ApiTesterController extends Controller
         file_put_contents($jsonFile, json_encode($data, JSON_PRETTY_PRINT));
 
         return redirect()
-            ->route('mobile-tester.index')
+            ->route('api-tester.index')
             ->with('success', 'Request saved successfully');
     }
 
@@ -158,7 +158,7 @@ class ApiTesterController extends Controller
             session(['mobile_tester_response' => $resData]);
         }
 
-        return redirect()->route('mobile-tester.index');
+        return redirect()->route('api-tester.index');
     }
 
     public function run(Request $request, $index)
@@ -223,7 +223,7 @@ class ApiTesterController extends Controller
             ]);
         }
 
-        return redirect()->route('mobile-tester.index');
+        return redirect()->route('api-tester.index');
     }
 
     public function destroy($index)
@@ -242,7 +242,7 @@ class ApiTesterController extends Controller
         }
 
         return redirect()
-            ->route('mobile-tester.index')
+            ->route('api-tester.index')
             ->with('success', 'Request deleted');
     }
 
@@ -261,7 +261,7 @@ class ApiTesterController extends Controller
         }
 
         return redirect()
-            ->route('mobile-tester.index')
+            ->route('api-tester.index')
             ->with('success', 'All saved requests cleared');
     }
 
@@ -272,6 +272,6 @@ class ApiTesterController extends Controller
         session()->forget('mobile_tester_response');
 
         return redirect()
-            ->route('mobile-tester.index');
+            ->route('api-tester.index');
     }
 }

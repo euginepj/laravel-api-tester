@@ -16,8 +16,8 @@ A lightweight, standalone internal API tester interface for Laravel applications
 
 ## Requirements
 
-- **PHP**: `^8.1`
-- **Laravel Framework**: `^10.0` or `^11.0`
+- **PHP**: `^8.2` (Laravel 13 requires PHP 8.3+)
+- **Laravel Framework**: `^10.0`, `^11.0`, `^12.0`, or `^13.0`
 
 ---
 

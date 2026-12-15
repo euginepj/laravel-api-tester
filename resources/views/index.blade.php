@@ -1,6 +1,17 @@
 <x-api-tester::layout>
     <script>
         document.addEventListener('alpine:init', () => {
+            const rawPrefix = @json(config('api-tester.api_prefix', '/api/v1'));
+            const apiPrefix = '/' + String(rawPrefix || '').replace(/^\/+|\/+$/g, '');
+            const configuredDefaults = @json(config('api-tester.default_requests', []));
+
+            const resolveEndpoint = (endpoint) => {
+                if (!endpoint) return (apiPrefix === '/' ? '' : apiPrefix) + '/user';
+                if (/^https?:\/\//i.test(endpoint)) return endpoint;
+                const cleanPath = '/' + String(endpoint).replace(/^\/+/, '');
+                return (apiPrefix === '/' ? '' : apiPrefix) + cleanPath;
+            };
+
             Alpine.data('apiTesterApp', () => ({
                 consoles: [],
                 sharedToken: '',
@@ -40,35 +51,25 @@
 
                 resetDefaults() {
                     this.sharedToken = '';
-                    this.consoles = [
-                        {
-                            id: Date.now() + 1,
-                            name: 'Login (Sanctum Auth)',
-                            method: 'POST',
-                            endpoint: '/api/v1/auth/login',
-                            token: '',
-                            headers: JSON.stringify({ "Accept": "application/json" }, null, 2),
-                            body: JSON.stringify({ "email": "admin@example.com", "password": "password123" }, null, 2)
-                        },
-                        {
-                            id: Date.now() + 2,
-                            name: 'Get User Profile',
-                            method: 'GET',
-                            endpoint: '/api/v1/user',
-                            token: '',
-                            headers: JSON.stringify({ "Accept": "application/json" }, null, 2),
-                            body: '{}'
-                        }
-                    ];
+                    this.consoles = configuredDefaults.map((item, idx) => ({
+                        id: Date.now() + idx + 1,
+                        name: item.name || ('Console #' + (idx + 1)),
+                        method: item.method || 'GET',
+                        endpoint: resolveEndpoint(item.endpoint),
+                        token: '',
+                        headers: item.headers || JSON.stringify({ "Accept": "application/json" }, null, 2),
+                        body: item.body || '{}'
+                    }));
                     this.saveState();
                 },
 
-                addConsole(initialEndpoint = '/api/v1/user', initialMethod = 'GET') {
+                addConsole(initialEndpoint = null, initialMethod = 'GET') {
+                    const endpoint = initialEndpoint ? resolveEndpoint(initialEndpoint) : resolveEndpoint('/user');
                     this.consoles.push({
                         id: Date.now() + Math.random(),
                         name: 'Console #' + (this.consoles.length + 1),
                         method: initialMethod,
-                        endpoint: initialEndpoint,
+                        endpoint: endpoint,
                         token: '',
                         headers: JSON.stringify({ "Accept": "application/json" }, null, 2),
                         body: initialMethod === 'POST' ? JSON.stringify({ "email": "admin@example.com", "password": "password123" }, null, 2) : '{}'

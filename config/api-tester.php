@@ -25,6 +25,17 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Target API Prefix
+    |--------------------------------------------------------------------------
+    |
+    | Default prefix prepended to relative endpoints in the console presets
+    | and new console cards. E.g., /api/v1 or /api
+    |
+    */
+    'api_prefix' => env('API_TESTER_PREFIX', '/api/v1'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Middleware Stack
     |--------------------------------------------------------------------------
     |
@@ -43,16 +54,16 @@ return [
     */
     'default_requests' => [
         [
-            'name' => 'Sanctum Auth Login',
+            'name' => 'Login (Sanctum Auth)',
             'method' => 'POST',
-            'endpoint' => '/api/v1/auth/login',
+            'endpoint' => '/auth/login',
             'headers' => json_encode(['Accept' => 'application/json'], JSON_PRETTY_PRINT),
             'body' => json_encode(['email' => 'admin@example.com', 'password' => 'password123'], JSON_PRETTY_PRINT),
         ],
         [
-            'name' => 'Get Current User / Profile',
+            'name' => 'Get User Profile',
             'method' => 'GET',
-            'endpoint' => '/api/v1/user',
+            'endpoint' => '/user',
             'headers' => json_encode(['Accept' => 'application/json'], JSON_PRETTY_PRINT),
             'body' => '{}',
         ],

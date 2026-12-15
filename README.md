@@ -47,6 +47,7 @@ php artisan vendor:publish --tag=api-tester-config
 | --- | --- | --- | --- |
 | `enabled` | `API_TESTER_ENABLED` | `true` | Enable or disable the API tester interface. |
 | `route_prefix` | `API_TESTER_ROUTE_PREFIX` | `api-tester` | The URL prefix for accessing the tester interface. |
+| `api_prefix` | `API_TESTER_PREFIX` | `/api/v1` | Default API prefix prepended to relative endpoints in presets and new consoles. |
 | `middleware` | N/A | `['web']` | Middleware stack applied to the tester routes. |
 | `default_requests` | N/A | Array of default request presets | Pre-populated requests loaded into the console. |
 

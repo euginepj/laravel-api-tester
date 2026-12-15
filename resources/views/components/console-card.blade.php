@@ -136,7 +136,7 @@
                         </div>
                         <div class="col-span-2">
                             <label class="text-xs font-bold text-zinc-600">Endpoint Path</label>
-                            <input x-model="consoleItem.endpoint" class="w-full mt-1 rounded-xl border-zinc-200 text-xs p-2.5 border font-mono" placeholder="/api/v1/user">
+                            <input x-model="consoleItem.endpoint" class="w-full mt-1 rounded-xl border-zinc-200 text-xs p-2.5 border font-mono" placeholder="{{ ($p = trim((string) config('api-tester.api_prefix', '/api/v1'), '/')) !== '' ? '/' . $p . '/user' : '/user' }}">
                         </div>
                     </div>
                 </div>

@@ -8,8 +8,8 @@
 
                 init() {
                     this.loadState();
-                    this.('consoles', () => this.saveState());
-                    this.('sharedToken', () => this.saveState());
+                    this.$watch('consoles', () => this.saveState());
+                    this.$watch('sharedToken', () => this.saveState());
                 },
 
                 loadState() {
@@ -90,7 +90,7 @@
         });
     </script>
 
-    <div class="max-w-6xl mx-auto px-6 py-16" x-data="apiTesterApp" @remove-console.window="removeConsole(.detail)">
+    <div class="max-w-6xl mx-auto px-6 py-16" x-data="apiTesterApp" @remove-console.window="removeConsole($event.detail)">
         <article class="space-y-8">
             <!-- Page Header -->
             <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-zinc-200/60 pb-6">

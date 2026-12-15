@@ -4,11 +4,11 @@
     response: null,
 
     init() {
-        this.('consoleItem.name', () => this.saveState());
-        this.('consoleItem.method', () => this.saveState());
-        this.('consoleItem.endpoint', () => this.saveState());
-        this.('consoleItem.headers', () => this.saveState());
-        this.('consoleItem.body', () => this.saveState());
+        this.$watch('consoleItem.name', () => this.saveState());
+        this.$watch('consoleItem.method', () => this.saveState());
+        this.$watch('consoleItem.endpoint', () => this.saveState());
+        this.$watch('consoleItem.headers', () => this.saveState());
+        this.$watch('consoleItem.body', () => this.saveState());
     },
 
     async runRequest() {
@@ -73,7 +73,7 @@
     <!-- Card Header / Title Bar -->
     <div class="px-6 py-4 bg-zinc-50 border-b border-zinc-200/80 flex items-center justify-between cursor-pointer select-none" @click="isOpen = !isOpen">
         <div class="flex items-center gap-3">
-            <svg class="w-4 h-4 text-zinc-500 transition-transform duration-200" :class="isOpen ? 'rotate-90' : '" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 text-zinc-500 transition-transform duration-200" :class="isOpen ? 'rotate-90' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path>
             </svg>
 

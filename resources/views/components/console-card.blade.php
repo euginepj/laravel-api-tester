@@ -93,7 +93,7 @@
             <template x-if="response && response.status">
                 <span class="px-2.5 py-0.5 rounded text-xs font-black text-white" :class="response.status >= 200 && response.status < 300 ? 'bg-emerald-500' : (response.status >= 400 ? 'bg-amber-500' : 'bg-rose-500')" x-text="'HTTP ' + response.status"></span>
             </template>
-            <button type="button" @click="('remove-console', consoleItem.id)" class="p-1.5 text-zinc-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="Close Console">
+            <button type="button" @click="$dispatch('remove-console', consoleItem.id)" class="p-1.5 text-zinc-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="Close Console">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                 </svg>
